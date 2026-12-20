@@ -85,47 +85,67 @@ const AirwatchDB = {
         }
     ],
 
-    async loadStations() {
-        try {
-            const savedData = localStorage.getItem(STORAGE_KEY);
+    
+async loadStations() {
 
-            if (savedData !== null) {
-                const stations = JSON.parse(savedData);
+    try {
+        const savedData = localStorage.getItem(STORAGE_KEY);
 
-                if (!Array.isArray(stations)) {
-                    throw new Error("Të dhënat e ruajtura nuk janë valide.");
-                }
+        if (savedData) {
+            const parsedData = JSON.parse(savedData);
 
-                return stations;
+            if (
+                Array.isArray(parsedData) &&
+                parsedData.length > 0 &&
+                parsedData.every(station =>
+                    station &&
+                    typeof station.city === "string" &&
+                    station.city.trim() !== ""
+                )
+            ) {
+                return parsedData;
             }
 
-            const response = await fetch("stations.json");
-
-            if (!response.ok) {
-                throw new Error("Skedari stations.json nuk u ngarkua.");
-            }
-
-            const stations = await response.json();
-
-            if (!Array.isArray(stations)) {
-                throw new Error("Formati i stacioneve nuk është valid.");
-            }
-
-            this.saveStations(stations);
-
-            return stations;
-
-        } catch (error) {
-            console.warn(
-                "AIRWATCH: Po përdoren stacionet demonstrative.",
-                error.message
-            );
-
-            return this.fallbackStations.map(station => ({
-                ...station
-            }));
+            localStorage.removeItem(STORAGE_KEY);
         }
-    },
+
+    } catch (error) {
+        console.error("Gabim në localStorage:", error);
+        localStorage.removeItem(STORAGE_KEY);
+    }
+
+    try {
+        const response = await fetch("database/stations.json");
+
+        if (!response.ok) {
+            throw new Error("stations.json nuk u gjet");
+        }
+
+        const data = await response.json();
+
+        if (
+            Array.isArray(data) &&
+            data.length > 0 &&
+            data.every(station =>
+                station &&
+                typeof station.city === "string" &&
+                station.city.trim() !== ""
+            )
+        ) {
+            return data;
+        }
+
+        throw new Error("Të dhënat nuk janë valide");
+
+    } catch (error) {
+        console.error("Gabim gjatë ngarkimit të JSON:", error);
+
+        return this.fallbackStations.map(station => ({
+            ...station
+        }));
+    }
+},
+
 
     saveStations(stations) {
         if (!Array.isArray(stations)) {
