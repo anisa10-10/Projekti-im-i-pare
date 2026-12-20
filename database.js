@@ -99,7 +99,7 @@ const AirwatchDB = {
                 return stations;
             }
 
-            const response = await fetch("database/stations.json");
+            const response = await fetch("stations.json");
 
             if (!response.ok) {
                 throw new Error("Skedari stations.json nuk u ngarkua.");
