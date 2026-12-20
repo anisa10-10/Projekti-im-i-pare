@@ -792,7 +792,7 @@ function startApp() {
         !window.AirwatchDB ||
         typeof window.AirwatchDB.loadStations !== "function"
     ) {
-        console.error("AIRWATCH: Kontrollo database/database.js");
+        console.error("AIRWATCH: Kontrollo database.js");
         return;
     }
 
