@@ -1,0 +1,367 @@
+
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#071e36">
+    <meta name="description" content="AIRWATCH KOSOVA - Platformë për monitorimin e cilësisë së ajrit në Kosovë.">
+    <title>AIRWATCH KOSOVA | Air Intelligence</title>
+    <link rel="stylesheet" href="CSS/style.css">
+
+    <script src="database/database.js" defer></script>
+    <script src="database/api.js" defer></script>
+    <script src="js/app.js" defer></script>
+</head>
+
+<body>
+    <div class="app-shell">
+
+        <header class="topbar">
+            <a href="#" class="brand" data-page="dashboard" aria-label="AIRWATCH KOSOVA - Ballina">
+                <span class="brand-icon">◈</span>
+                <span>
+                    <strong>AIRWATCH</strong>
+                    <small>KOSOVA · AIR INTELLIGENCE</small>
+                </span>
+            </a>
+
+            <div class="top-actions">
+                <span class="connection-status">
+                    <span class="status-dot"></span>
+                    <span id="connectionText">Duke u lidhur...</span>
+                </span>
+                <button id="languageToggle" class="action-button" type="button">EN</button>
+                <button id="refreshButton" class="action-button refresh-button" type="button">
+                    ↻ <span>Rifresko</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="app-layout">
+
+            <aside class="sidebar">
+                <div class="sidebar-label">MENUJA KRYESORE</div>
+
+                <nav class="main-navigation">
+                    <button class="nav-item active" data-page="dashboard" type="button">
+                        <span class="nav-icon">⌂</span>
+                        <span>Dashboard</span>
+                    </button>
+
+                    <button class="nav-item" data-page="mapPage" type="button">
+                        <span class="nav-icon">◎</span>
+                        <span>Harta e ajrit</span>
+                    </button>
+
+                    <button class="nav-item" data-page="stationsPage" type="button">
+                        <span class="nav-icon">▦</span>
+                        <span>Stacionet</span>
+                    </button>
+
+                    <button class="nav-item" data-page="analyticsPage" type="button">
+                        <span class="nav-icon">⌁</span>
+                        <span>Analizat</span>
+                    </button>
+
+                    <button class="nav-item" data-page="alertsPage" type="button">
+                        <span class="nav-icon">♧</span>
+                        <span>Alarmet</span>
+                    </button>
+                </nav>
+
+                <div class="sidebar-bottom">
+                    <div class="sidebar-info">
+                        <span class="info-symbol">✦</span>
+                        <strong>Ajër më i pastër.</strong>
+                        <p>Informohu. Monitoro. Vepro.</p>
+                    </div>
+                    <span class="sidebar-version">AIRWATCH KOSOVA · v1.0</span>
+                </div>
+            </aside>
+
+            <main class="main-content">
+
+                <div class="page-heading">
+                    <div>
+                        <span class="eyebrow">AIR QUALITY MONITORING SYSTEM</span>
+                        <h1 id="pageTitle">Dashboard</h1>
+                        <p>Monitorimi i cilësisë së ajrit në Kosovë.</p>
+                    </div>
+                    <div class="date-display">
+                        <span>DATA E SOTME</span>
+                        <strong id="currentDate">--</strong>
+                    </div>
+                </div>
+
+                <!-- DASHBOARD -->
+                <section id="dashboard" class="page active">
+
+                    <div class="welcome-banner">
+                        <div>
+                            <span class="banner-tag">◈ AIRWATCH LIVE SYSTEM</span>
+                            <h2>Ajri që thithim,<br>të dhënat që na udhëheqin.</h2>
+                            <p>Një pamje e përgjithshme e cilësisë së ajrit në qytetet e Kosovës.</p>
+                        </div>
+                        <div class="banner-art" aria-hidden="true">
+                            <span class="orbit orbit-one"></span>
+                            <span class="orbit orbit-two"></span>
+                            <span class="orbit-core">AIR</span>
+                        </div>
+                    </div>
+
+                    <div class="section-heading">
+                        <div>
+                            <span class="eyebrow">TË DHËNAT KRYESORE</span>
+                            <h2>Gjendja aktuale</h2>
+                        </div>
+                        <span class="live-label"><span class="status-dot"></span> LIVE</span>
+                    </div>
+
+                    <div class="stats-grid">
+                        <article class="stat-card">
+                            <span class="stat-label">AQI MESATAR</span>
+                            <strong id="averageAqi" class="stat-value">--</strong>
+                            <span id="airStatus" class="stat-description">Duke analizuar...</span>
+                        </article>
+
+                        <article class="stat-card">
+                            <span class="stat-label">STACIONET</span>
+                            <strong id="stationCount" class="stat-value">--</strong>
+                            <span class="stat-description">Qytete të monitoruara</span>
+                        </article>
+
+                        <article class="stat-card">
+                            <span class="stat-label">AQI MË I LARTË</span>
+                            <strong id="highestAqi" class="stat-value">--</strong>
+                            <span id="highestCity" class="stat-description">--</span>
+                        </article>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <article class="content-card map-card">
+                            <div class="card-heading">
+                                <div>
+                                    <span class="eyebrow">GJENDJA GJEOGRAFIKE</span>
+                                    <h2>Harta e cilësisë së ajrit</h2>
+                                </div>
+                                <button class="text-button" data-go="mapPage" type="button">Hap hartën →</button>
+                            </div>
+                            <div id="airMap" class="map-container radar-container">
+                                <div class="map-decoration"></div>
+                            </div>
+                            <p class="map-caption">Treguesit paraqesin të dhënat e stacioneve të monitorimit.</p>
+                        </article>
+
+                        <article class="content-card chart-card">
+                            <div class="card-heading">
+                                <div>
+                                    <span class="eyebrow">VIZUALIZIMI</span>
+                                    <h2>Indeksi AQI</h2>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="dashboardChartCanvas"></canvas>
+                            </div>
+                            <p class="map-caption">Krahasimi i indeksit AQI ndërmjet stacioneve.</p>
+                        </article>
+                    </div>
+
+                    <article class="content-card">
+                        <div class="card-heading">
+                            <div>
+                                <span class="eyebrow">MONITORIMI I QYTETEVE</span>
+                                <h2>Stacionet kryesore</h2>
+                            </div>
+                            <button class="text-button" data-go="stationsPage" type="button">Shiko të gjitha →</button>
+                        </div>
+                        <div id="dashboardStations" class="station-preview"></div>
+                    </article>
+
+                    <article class="content-card">
+                        <div class="card-heading">
+                            <div>
+                                <span class="eyebrow">NJOFTIMET</span>
+                                <h2>Alarmet e fundit</h2>
+                            </div>
+                            <button class="text-button" data-go="alertsPage" type="button">Shiko alarmet →</button>
+                        </div>
+                        <div id="dashboardAlerts" class="alerts-list"></div>
+                    </article>
+                </section>
+
+                <!-- HARTA -->
+                <section id="mapPage" class="page">
+                    <article class="content-card">
+                        <div class="card-heading">
+                            <div>
+                                <span class="eyebrow">KOSOVA · MONITORIM GJEOGRAFIK</span>
+                                <h2>Harta e stacioneve</h2>
+                            </div>
+                            <span class="live-label">AIR MAP</span>
+                        </div>
+                        <div id="fullAirMap" class="map-container full-map radar-container">
+                            <div class="map-decoration"></div>
+                        </div>
+                        <p class="map-caption">Pozicionet janë paraqitje vizuale të koordinatave të stacioneve.</p>
+                    </article>
+                </section>
+
+                <!-- STACIONET -->
+                <section id="stationsPage" class="page">
+                    <div class="section-heading">
+                        <div>
+                            <span class="eyebrow">MENAXHIMI I TË DHËNAVE</span>
+                            <h2>Stacionet e monitorimit</h2>
+                        </div>
+                        <button id="showAddForm" class="primary-button" type="button">＋ Shto stacionin</button>
+                    </div>
+
+                    <form id="stationForm" class="station-form hidden">
+                        <div class="card-heading">
+                            <div>
+                                <span class="eyebrow">STACION I RI</span>
+                                <h2>Regjistro një stacion</h2>
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <label>
+                                Emri i qytetit
+                                <input id="newCity" type="text" placeholder="p.sh. Prishtinë" required>
+                            </label>
+
+                            <label>
+                                AQI
+                                <input id="newAqi" type="number" min="0" max="500" placeholder="p.sh. 45" required>
+                            </label>
+
+                            <label>
+                                PM2.5
+                                <input id="newPm25" type="number" min="0" step="0.1" placeholder="p.sh. 12.5" required>
+                            </label>
+
+                            <label>
+                                PM10
+                                <input id="newPm10" type="number" min="0" step="0.1" placeholder="p.sh. 20" required>
+                            </label>
+
+                            <label>
+                                NO₂
+                                <input id="newNo2" type="number" min="0" step="0.1" placeholder="p.sh. 8" required>
+                            </label>
+
+                            <label>
+                                Latitude
+                                <input id="newLat" type="number" step="any" placeholder="42.6629" required>
+                            </label>
+
+                            <label>
+                                Longitude
+                                <input id="newLng" type="number" step="any" placeholder="21.1655" required>
+                            </label>
+                        </div>
+
+                        <div class="form-actions">
+                            <button id="cancelForm" class="secondary-button" type="button">Anulo</button>
+                            <button class="primary-button" type="submit">Ruaj stacionin</button>
+                        </div>
+                    </form>
+
+                    <article class="content-card">
+                        <div class="station-tools">
+                            <input id="searchStation" type="search" placeholder="Kërko qytetin...">
+                            <select id="filterStatus" aria-label="Filtro sipas cilësisë">
+                                <option value="all">Të gjitha gjendjet</option>
+                                <option value="good">E mirë</option>
+                                <option value="moderate">Mesatare</option>
+                                <option value="poor">E dobët</option>
+                            </select>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table class="station-table">
+                                <thead>
+                                    <tr>
+                                        <th>Qyteti</th>
+                                        <th>AQI</th>
+                                        <th>PM2.5</th>
+                                        <th>PM10</th>
+                                        <th>NO₂</th>
+                                        <th>Gjendja</th>
+                                        <th>Veprimi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="stationTable"></tbody>
+                            </table>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- ANALIZAT -->
+                <section id="analyticsPage" class="page">
+                    <div class="section-heading">
+                        <div>
+                            <span class="eyebrow">ANALIZA E NDOTJES</span>
+                            <h2>Statistikat e ajrit</h2>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <article class="stat-card">
+                            <span class="stat-label">PM2.5 MESATAR</span>
+                            <strong id="averagePm25" class="stat-value">--</strong>
+                            <span class="stat-description">µg/m³</span>
+                        </article>
+                        <article class="stat-card">
+                            <span class="stat-label">PM10 MESATAR</span>
+                            <strong id="averagePm10" class="stat-value">--</strong>
+                            <span class="stat-description">µg/m³</span>
+                        </article>
+                        <article class="stat-card">
+                            <span class="stat-label">NO₂ MESATAR</span>
+                            <strong id="averageNo2" class="stat-value">--</strong>
+                            <span class="stat-description">µg/m³</span>
+                        </article>
+                    </div>
+
+                    <article class="content-card">
+                        <div class="card-heading">
+                            <div>
+                                <span class="eyebrow">KRAHASIMI I STACIONEVE</span>
+                                <h2>Analiza e ndotësve</h2>
+                            </div>
+                        </div>
+                        <div class="chart-container analytics-chart-container">
+                            <canvas id="analyticsChart"></canvas>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- ALARMET -->
+                <section id="alertsPage" class="page">
+                    <div class="section-heading">
+                        <div>
+                            <span class="eyebrow">SISTEMI I NJOFTIMEVE</span>
+                            <h2>Alarmet e cilësisë së ajrit</h2>
+                        </div>
+                    </div>
+
+                    <article class="content-card">
+                        <div id="alertsList" class="alerts-list"></div>
+                    </article>
+                </section>
+
+                <footer class="footer">
+                    <div>
+                        <strong>AIRWATCH KOSOVA</strong>
+                        <p>Teknologji për një mjedis më të informuar.</p>
+                    </div>
+                    <span id="dataNote">Të dhënat mund të jenë vlerësime modelore dhe jo matje zyrtare lokale.</span>
+                </footer>
+
+            </main>
+        </div>
+    </div>
+</body>
+</html>
